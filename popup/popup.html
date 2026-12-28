@@ -1,99 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="antialiased">
 <head>
   <meta charset="UTF-8" />
-  <title>行测复盘</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      width: 320px;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: #f6f5f2;
-      color: #1c2433;
-      font-size: 13px;
-    }
-    .header {
-      background: #151e2e;
-      color: #fff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 32px; height: 32px; border-radius: 9px; background: #df5448; color: #fff;
-      font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center;
-    }
-    .b-title { font-size: 14.5px; font-weight: 700; line-height: 1.2; }
-    .b-sub { font-size: 11px; color: #8a99b2; margin-top: 2px; }
-    .body { padding: 14px; display: flex; flex-direction: column; gap: 11px; }
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .kpi {
-      background: #fff; border: 1px solid #e9e6e0; border-radius: 10px;
-      padding: 10px 6px; text-align: center;
-    }
-    .kpi.warm { background: #fffaf2; border-color: #f0d7b5; }
-    .kpi .v { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
-    .kpi .k { font-size: 11px; color: #7a8391; margin-top: 3px; }
-    .card {
-      background: #fff; border: 1px solid #e9e6e0; border-radius: 10px;
-      padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .page-status { font-size: 12px; color: #4b5563; line-height: 1.5; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button {
-      height: 35px; border-radius: 8px; border: 1px solid #d8d3c9; background: #fff;
-      color: #1c2433; font-size: 12.5px; font-weight: 600; cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    button:hover { background: #faf9f6; border-color: #b7c0ce; }
-    button:disabled { opacity: 0.48; cursor: not-allowed; }
-    button.primary { background: #1e2d4d; border-color: #1e2d4d; color: #fff; }
-    button.primary:hover { background: #2a3e68; }
-    button.coral { background: #fdf0ef; border-color: #f5c6c2; color: #d14338; }
-    .msg { font-size: 12px; color: #15803d; min-height: 16px; text-align: center; }
-    .msg.err { color: #d14338; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>行测复盘工作台 · shadcn/ui</title>
+  <script type="module" crossorigin src="../assets/popup.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/globals-BFW_lp8b.js">
+  <link rel="stylesheet" crossorigin href="../assets/globals-ePq_13bK.css">
 </head>
-<body>
-  <div class="header">
-    <div class="brand">
-      <div class="logo">行</div>
-      <div>
-        <div class="b-title">行测复盘</div>
-        <div class="b-sub">错题 · 套题 · 复盘</div>
-      </div>
-    </div>
-    <span style="font-size:11px;color:#8a99b2;">Pro v1.0</span>
-  </div>
-
-  <div class="body">
-    <div class="kpis">
-      <div class="kpi warm"><div class="v" id="kDue" style="color:#c46b1c">0</div><div class="k">今日待复习</div></div>
-      <div class="kpi"><div class="v" id="kTotal">0</div><div class="k">错题总数</div></div>
-      <div class="kpi"><div class="v" id="kRate" style="color:#15803d">0%</div><div class="k">掌握率</div></div>
-    </div>
-
-    <div class="card">
-      <div class="page-status" id="pageStatus">正在检测当前粉笔页面...</div>
-      <button type="button" class="coral" id="btnCollectExam" disabled>📥 一键收录本卷错题 & 套题成绩</button>
-    </div>
-
-    <button type="button" class="primary" id="btnOpenOverview">🏠 打开行测复盘工作台</button>
-
-    <div class="grid2">
-      <button type="button" id="btnOpenReview">🎯 今日复习</button>
-      <button type="button" id="btnOpenAdd">+ 录入错题</button>
-      <button type="button" id="btnOpenExams">📊 套题成绩</button>
-      <button type="button" id="btnOpenMethods">📖 方法速查</button>
-    </div>
-
-    <div class="msg" id="popupMsg"></div>
-  </div>
-
-  <script src="popup.js"></script>
+<body class="bg-background text-foreground m-0">
+  <div id="root"></div>
 </body>
 </html>
