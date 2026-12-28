@@ -9,7 +9,10 @@
     "tabs"
   ],
   "host_permissions": [
-    "https://spa.fenbi.com/*"
+    "https://spa.fenbi.com/*",
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ],
   "icons": {
     "16": "icons/icon16.png",
