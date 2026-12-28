@@ -351,15 +351,12 @@ export function MistakesApp() {
 
             {page === "settings" && (
               <SettingsView
-                mistakes={mistakes}
                 mode={mode}
                 color={color}
                 onThemeChange={(m, c) => {
                   setMode(m);
                   setColor(c);
                 }}
-                onRefresh={loadAll}
-                onNavigate={navigate}
               />
             )}
           </main>

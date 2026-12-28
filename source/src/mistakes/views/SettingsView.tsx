@@ -1,8 +1,6 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   Check,
-  Cloud,
-  Eraser,
   Eye,
   EyeOff,
   Link2,
@@ -27,8 +25,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { patchMistake } from "@/lib/db";
-import { cleanFenbiNoiseHtml, cleanFenbiNoiseText } from "@/lib/shared";
 import {
   AI_PROVIDER_PRESETS,
   CLOUDFLARE_VISION_MODELS,
@@ -45,48 +41,26 @@ import {
   type ShadcnColor,
   type ShadcnMode,
 } from "@/lib/theme-sync";
-import type { MistakeRecord, PageKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface SettingsViewProps {
-  mistakes: MistakeRecord[];
   mode: ShadcnMode;
   color: ShadcnColor;
   onThemeChange: (mode: ShadcnMode, color: ShadcnColor) => void;
-  onRefresh: () => Promise<void>;
-  onNavigate: (page: PageKey) => void;
 }
 
-const NOISE_DETECT_RE = /(?:复制高亮|取消高亮|清除高亮|高亮笔记|收起材料|展开材料)/;
-
 export function SettingsView({
-  mistakes,
   mode,
   color,
   onThemeChange,
-  onRefresh,
-  onNavigate,
 }: SettingsViewProps) {
   const [aiCfg, setAiCfg] = useState<AiVisionConfig>(() => loadAiConfig());
   const [showKey, setShowKey] = useState(false);
   const [testingAi, setTestingAi] = useState(false);
   const [aiStatus, setAiStatus] = useState<{ ok: boolean; text: string } | null>(null);
-  const [cleaningNoise, setCleaningNoise] = useState(false);
 
   const aiReady = isAiConfigReady(aiCfg);
   const currentPreset = AI_PROVIDER_PRESETS.find((p) => p.key === aiCfg.preset);
-
-  const noisyCount = useMemo(
-    () =>
-      mistakes.filter(
-        (m) =>
-          NOISE_DETECT_RE.test(m.materialHtml || "") ||
-          NOISE_DETECT_RE.test(m.materialText || "") ||
-          NOISE_DETECT_RE.test(m.stemHtml || "") ||
-          NOISE_DETECT_RE.test(m.stemText || ""),
-      ).length,
-    [mistakes],
-  );
 
   const handleSelectPreset = (key: AiVisionConfig["preset"]) => {
     const p = AI_PROVIDER_PRESETS.find((x) => x.key === key);
@@ -129,49 +103,12 @@ export function SettingsView({
     }
   };
 
-  const handleCleanNoiseRecords = async () => {
-    setCleaningNoise(true);
-    try {
-      let cleaned = 0;
-      for (const m of mistakes) {
-        const nextMatHtml = cleanFenbiNoiseHtml(m.materialHtml);
-        const nextMatText = cleanFenbiNoiseText(m.materialText);
-        const nextStemHtml = cleanFenbiNoiseHtml(m.stemHtml);
-        const nextStemText = cleanFenbiNoiseText(m.stemText);
-        if (
-          nextMatHtml !== (m.materialHtml || "") ||
-          nextMatText !== (m.materialText || "") ||
-          nextStemHtml !== (m.stemHtml || "") ||
-          nextStemText !== (m.stemText || "")
-        ) {
-          await patchMistake(m.id, {
-            materialHtml: nextMatHtml,
-            materialText: nextMatText,
-            stemHtml: nextStemHtml,
-            stemText: nextStemText,
-          });
-          cleaned += 1;
-        }
-      }
-      await onRefresh();
-      if (cleaned > 0) {
-        toast.success(`已清洗 ${cleaned} 道错题中的「复制高亮」等网页残留文字`);
-      } else {
-        toast.info("全部错题材料已洁净，无需清洗");
-      }
-    } catch (err) {
-      toast.error(`清洗失败：${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      setCleaningNoise(false);
-    }
-  };
-
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">系统设置</h1>
         <p className="text-sm text-muted-foreground">
-          集中管理外观主题、AI 视觉与复盘模型配置，以及历史错题清洗工具
+          集中管理外观主题与 AI 视觉识别模型配置
         </p>
       </header>
 
@@ -419,39 +356,6 @@ export function SettingsView({
               <Save className="size-3.5" /> 保存模型配置
             </Button>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* 3. Data Cleanup */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Eraser className="size-4" /> 数据清洗与云端同步
-          </CardTitle>
-          <CardDescription>
-            一键清理旧版本从粉笔抓取材料时混入的「复制高亮」「取消高亮」等网页按钮残字。
-          </CardDescription>
-          <CardAction>
-            <Badge variant={noisyCount > 0 ? "destructive" : "secondary"}>
-              {noisyCount > 0 ? `检测到 ${noisyCount} 题含残字` : "数据洁净"}
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant={noisyCount > 0 ? "default" : "outline"}
-            disabled={cleaningNoise}
-            onClick={handleCleanNoiseRecords}
-          >
-            <Eraser className="size-3.5" />
-            {cleaningNoise
-              ? "正在清洗..."
-              : `一键清洗「复制高亮」残字${noisyCount > 0 ? ` (${noisyCount} 题)` : ""}`}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("backup")}>
-            <Cloud className="size-3.5" /> 前往 WebDAV 云端备份与导出
-          </Button>
         </CardContent>
       </Card>
     </div>

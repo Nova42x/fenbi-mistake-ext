@@ -413,7 +413,34 @@ export function MistakeBookView({
               </div>
 
               <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
-                {/* Stats Strip */}
+                {activeItem.materialHtml && (
+                  <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/35 p-4">
+                    <div className="text-xs font-medium text-muted-foreground">背景材料（点击图表放大）</div>
+                    <div className="max-h-72 overflow-y-auto pe-1">
+                      <RichMaterial html={activeItem.materialHtml} onZoomImage={onZoomImage} />
+                    </div>
+                  </div>
+                )}
+
+                <RichStem
+                  question={activeItem}
+                  activeBlank={activeBlank}
+                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                  onZoomImage={onZoomImage}
+                />
+
+                <OptionsList
+                  options={activeItem.options}
+                  isClozeOptions={activeItem.isClozeOptions}
+                  correctKey={activeItem.correctKey}
+                  yourKey={activeItem.yourKey}
+                  status={activeItem.status}
+                  activeBlank={activeBlank}
+                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                  onZoomImage={onZoomImage}
+                />
+
+                {/* Answer & Stats Strip below Question */}
                 <div className="grid grid-cols-5 gap-2 rounded-lg border border-border bg-muted/45 p-3 text-center">
                   <div>
                     <div className="text-base font-bold text-emerald-600 dark:text-emerald-400">
@@ -446,33 +473,6 @@ export function MistakeBookView({
                     <div className="text-[11px] text-muted-foreground">复习次数</div>
                   </div>
                 </div>
-
-                {activeItem.materialHtml && (
-                  <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/35 p-4">
-                    <div className="text-xs font-medium text-muted-foreground">背景材料（点击图表放大）</div>
-                    <div className="max-h-72 overflow-y-auto pe-1">
-                      <RichMaterial html={activeItem.materialHtml} onZoomImage={onZoomImage} />
-                    </div>
-                  </div>
-                )}
-
-                <RichStem
-                  question={activeItem}
-                  activeBlank={activeBlank}
-                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                  onZoomImage={onZoomImage}
-                />
-
-                <OptionsList
-                  options={activeItem.options}
-                  isClozeOptions={activeItem.isClozeOptions}
-                  correctKey={activeItem.correctKey}
-                  yourKey={activeItem.yourKey}
-                  status={activeItem.status}
-                  activeBlank={activeBlank}
-                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                  onZoomImage={onZoomImage}
-                />
 
                 {/* Mastery + Error Reasons + Notes */}
                 <div className="flex flex-col gap-4 rounded-lg border border-border bg-muted/35 p-4">

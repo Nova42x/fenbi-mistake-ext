@@ -186,7 +186,7 @@ export function ReviewView({
             <>
               <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2.5 shrink-0">
                 <span className="text-xs font-medium">
-                  背景材料（点击图表放大 · 题目与选项在右侧解析下方）
+                  背景材料（点击图表放大 · 题目与选项在右侧上方）
                 </span>
                 <Badge variant="outline">原第 {q.num || "-"} 题</Badge>
               </div>
@@ -245,6 +245,50 @@ export function ReviewView({
         {/* Middle: Stats + Analysis + (ONLY Data Analysis: Question + Options below) + Rating */}
         <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs">
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+            {hasMat && (
+              <div className="flex flex-col gap-3 border-b border-border pb-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold">题目与选项</span>
+                    {masked && <Badge variant="outline">点击选项直接判卷</Badge>}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={async () => {
+                      await patchMistake(q.id, { starred: !q.starred });
+                      await onRefresh();
+                    }}
+                  >
+                    <Star className={cn("size-3.5", q.starred && "fill-amber-500 text-amber-500")} />
+                    {q.starred ? "已星标" : "星标"}
+                  </Button>
+                </div>
+                <RichStem
+                  question={q}
+                  masked={masked}
+                  activeBlank={activeBlank}
+                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                  onZoomImage={onZoomImage}
+                />
+                <OptionsList
+                  options={q.options}
+                  isClozeOptions={q.isClozeOptions}
+                  correctKey={q.correctKey}
+                  yourKey={q.yourKey}
+                  status={q.status}
+                  masked={masked}
+                  activeBlank={activeBlank}
+                  interactive
+                  pickedKey={pickedKey}
+                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                  onPickOption={handlePickOption}
+                  onZoomImage={onZoomImage}
+                />
+              </div>
+            )}
+
             <div className="relative">
               <div
                 className={cn(
@@ -314,50 +358,6 @@ export function ReviewView({
                 onZoomImage={onZoomImage}
               />
             </div>
-
-            {hasMat && (
-              <div className="flex flex-col gap-3 border-t border-border pt-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold">题目与选项</span>
-                    {masked && <Badge variant="outline">点击选项直接判卷</Badge>}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 text-xs"
-                    onClick={async () => {
-                      await patchMistake(q.id, { starred: !q.starred });
-                      await onRefresh();
-                    }}
-                  >
-                    <Star className={cn("size-3.5", q.starred && "fill-amber-500 text-amber-500")} />
-                    {q.starred ? "已星标" : "星标"}
-                  </Button>
-                </div>
-                <RichStem
-                  question={q}
-                  masked={masked}
-                  activeBlank={activeBlank}
-                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                  onZoomImage={onZoomImage}
-                />
-                <OptionsList
-                  options={q.options}
-                  isClozeOptions={q.isClozeOptions}
-                  correctKey={q.correctKey}
-                  yourKey={q.yourKey}
-                  status={q.status}
-                  masked={masked}
-                  activeBlank={activeBlank}
-                  interactive
-                  pickedKey={pickedKey}
-                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                  onPickOption={handlePickOption}
-                  onZoomImage={onZoomImage}
-                />
-              </div>
-            )}
 
             {q.userNote && (
               <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs">

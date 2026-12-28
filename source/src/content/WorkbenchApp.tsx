@@ -854,7 +854,7 @@ export function WorkbenchApp() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/35 px-4 py-2 text-xs text-muted-foreground shrink-0">
                 <span>
                   {q.materialHtml
-                    ? "材料已铺满左栏 · 点击图表放大 · 题目与选项在右侧解析下方"
+                    ? "材料已铺满左栏 · 点击图表放大 · 题目与选项在右侧上方"
                     : q.isClozeOptions
                       ? "点击题干横线或选项词可联动高亮对应空"
                       : "专注单题模式 · 按 S 键快速收录当前题"}
@@ -869,9 +869,38 @@ export function WorkbenchApp() {
               </div>
             </section>
 
-            {/* MIDDLE: Stats + Analysis + (ONLY Data Analysis: Question + Options below) */}
+            {/* MIDDLE: (Data Analysis: Question + Options on top) + Stats + Analysis */}
             <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs">
               <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+                {q.materialHtml && (
+                  <div className="flex flex-col gap-3 border-b border-border pb-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold">题目与选项</span>
+                      <Badge variant="outline">第 {q.num} 题</Badge>
+                      <Badge variant="secondary">{q.module}</Badge>
+                    </div>
+                    <RichStem
+                      question={q}
+                      masked={masked}
+                      activeBlank={activeBlank}
+                      onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                      onZoomImage={setZoomSrc}
+                    />
+                    <OptionsList
+                      options={q.options}
+                      isClozeOptions={q.isClozeOptions}
+                      splitOptions={prefs.splitOptions}
+                      correctKey={q.correctKey}
+                      yourKey={q.yourKey}
+                      status={q.status}
+                      masked={masked}
+                      activeBlank={activeBlank}
+                      onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                      onZoomImage={setZoomSrc}
+                    />
+                  </div>
+                )}
+
                 <div className="relative">
                   <div
                     className={cn(
@@ -964,35 +993,6 @@ export function WorkbenchApp() {
                     onZoomImage={setZoomSrc}
                   />
                 </div>
-
-                {q.materialHtml && (
-                  <div className="flex flex-col gap-3 border-t border-border pt-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold">题目与选项</span>
-                      <Badge variant="outline">第 {q.num} 题</Badge>
-                      <Badge variant="secondary">{q.module}</Badge>
-                    </div>
-                    <RichStem
-                      question={q}
-                      masked={masked}
-                      activeBlank={activeBlank}
-                      onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                      onZoomImage={setZoomSrc}
-                    />
-                    <OptionsList
-                      options={q.options}
-                      isClozeOptions={q.isClozeOptions}
-                      splitOptions={prefs.splitOptions}
-                      correctKey={q.correctKey}
-                      yourKey={q.yourKey}
-                      status={q.status}
-                      masked={masked}
-                      activeBlank={activeBlank}
-                      onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                      onZoomImage={setZoomSrc}
-                    />
-                  </div>
-                )}
 
                 {(q.keypoint || q.source || q.note) && (
                   <div
