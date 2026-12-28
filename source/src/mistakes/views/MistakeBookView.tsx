@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   RiDeleteBinLine,
   RiDownload2Line,
+  RiEdit2Line,
   RiExternalLinkLine,
   RiFocus3Line,
   RiPrinterLine,
@@ -26,6 +27,7 @@ import {
   RichMaterial,
   RichStem,
 } from "@/components/xingce/QuestionRenderer";
+import { ScratchpadOverlay } from "@/components/xingce/ScratchpadOverlay";
 import { deleteMistakes, notifyBadge, patchMistake } from "@/lib/db";
 import {
   ERROR_REASON_PRESETS,
@@ -73,6 +75,7 @@ export function MistakeBookView({
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [smartAnalysis, setSmartAnalysis] = useState(true);
   const [activeBlank, setActiveBlank] = useState(-1);
+  const [draftOpen, setDraftOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
   const [noteStatus, setNoteStatus] = useState("失焦自动保存");
   const [deleteTargetIds, setDeleteTargetIds] = useState<string[] | null>(null);
@@ -445,6 +448,14 @@ export function MistakeBookView({
                     {activeItem.starred ? "已星标" : "星标"}
                   </Button>
                   <Button
+                    variant={draftOpen ? "primary" : "secondary"}
+                    size="small"
+                    leadingIcon={RiEdit2Line}
+                    onClick={() => setDraftOpen((v) => !v)}
+                  >
+                    草稿纸
+                  </Button>
+                  <Button
                     variant="secondary"
                     size="small"
                     leadingIcon={RiFocus3Line}
@@ -676,6 +687,12 @@ export function MistakeBookView({
           )}
         </section>
       </div>
+
+      <ScratchpadOverlay
+        open={draftOpen}
+        onClose={() => setDraftOpen(false)}
+        draftKey={activeItem ? `book_${activeItem.id}` : "book_global"}
+      />
 
       {/* Delete confirmation */}
       <AlertDialog

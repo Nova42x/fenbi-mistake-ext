@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   RiArrowLeftLine,
   RiArrowRightLine,
+  RiEdit2Line,
   RiEyeLine,
   RiEyeOffLine,
   RiFocus3Line,
@@ -21,6 +22,7 @@ import {
   RichMaterial,
   RichStem,
 } from "@/components/xingce/QuestionRenderer";
+import { ScratchpadOverlay } from "@/components/xingce/ScratchpadOverlay";
 import { notifyBadge, patchMistake } from "@/lib/db";
 import { MASTERY_META, calcNextReviewAt, isDue } from "@/lib/shared";
 import type { MistakeRecord } from "@/lib/types";
@@ -49,6 +51,7 @@ export function ReviewView({
   const [pickedKey, setPickedKey] = useState("");
   const [activeBlank, setActiveBlank] = useState(-1);
   const [smartAnalysis, setSmartAnalysis] = useState(true);
+  const [draftOpen, setDraftOpen] = useState(false);
 
   useEffect(() => {
     setIdx(startIndex);
@@ -99,6 +102,9 @@ export function ReviewView({
       } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "k") {
         e.preventDefault();
         jumpTo(safeIdx - 1);
+      } else if (e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        setDraftOpen((v) => !v);
       } else if (e.key === " ") {
         e.preventDefault();
         if (!maskMode) {
@@ -199,6 +205,15 @@ export function ReviewView({
             onClick={() => jumpTo(safeIdx + 1)}
           >
             下一题
+          </Button>
+          <Button
+            variant={draftOpen ? "primary" : "secondary"}
+            size="small"
+            leadingIcon={RiEdit2Line}
+            title="高透明草稿纸 (D)"
+            onClick={() => setDraftOpen((v) => !v)}
+          >
+            草稿纸
           </Button>
           <Button
             variant={maskMode ? "primary" : "secondary"}
@@ -489,6 +504,12 @@ export function ReviewView({
           </div>
         </aside>
       </div>
+
+      <ScratchpadOverlay
+        open={draftOpen}
+        onClose={() => setDraftOpen(false)}
+        draftKey={`review_${q.id}`}
+      />
     </div>
   );
 }

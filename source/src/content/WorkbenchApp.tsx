@@ -4,6 +4,7 @@ import {
   RiArrowRightLine,
   RiBook2Line,
   RiDownloadCloud2Line,
+  RiEdit2Line,
   RiEyeLine,
   RiEyeOffLine,
   RiFilter3Line,
@@ -31,6 +32,7 @@ import {
   RichMaterial,
   RichStem,
 } from "@/components/xingce/QuestionRenderer";
+import { ScratchpadOverlay } from "@/components/xingce/ScratchpadOverlay";
 import { applyAccentToElement } from "@/lib/theme-sync";
 import type { ScrapedQuestion } from "@/lib/types";
 import { cx } from "@/utils/cx";
@@ -103,6 +105,7 @@ export function WorkbenchApp() {
   const [activeBlank, setActiveBlank] = useState<number>(-1);
   const [maskRevealed, setMaskRevealed] = useState<boolean>(false);
   const [zoomSrc, setZoomSrc] = useState<string | null>(null);
+  const [draftOpen, setDraftOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string>("");
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -480,6 +483,9 @@ export function WorkbenchApp() {
       } else if (e.key.toLowerCase() === "s") {
         e.preventDefault();
         toggleCollectSingle(questionsRef.current[currentIndexRef.current]);
+      } else if (e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        setDraftOpen((v) => !v);
       } else if (e.key.toLowerCase() === "e") {
         toggleWrongOnly();
       } else if (e.key.toLowerCase() === "c") {
@@ -495,6 +501,10 @@ export function WorkbenchApp() {
         updatePrefs({ theme: next });
         notify(`已切换皮肤：${labels[next]}`);
       } else if (e.key === "Escape") {
+        if (draftOpen) {
+          setDraftOpen(false);
+          return;
+        }
         if (zoomSrc) {
           setZoomSrc(null);
           return;
@@ -682,6 +692,15 @@ export function WorkbenchApp() {
             <SegmentedControlItem id="dark">暗</SegmentedControlItem>
           </SegmentedControl>
 
+          <Button
+            variant={draftOpen ? "primary" : "secondary"}
+            size="small"
+            leadingIcon={RiEdit2Line}
+            title="高透明草稿纸 (D)"
+            onClick={() => setDraftOpen((v) => !v)}
+          >
+            草稿纸
+          </Button>
           <Button
             variant={prefs.maskMode ? "primary" : "secondary"}
             size="small"
@@ -1228,6 +1247,12 @@ export function WorkbenchApp() {
       )}
 
       <ImageLightbox src={zoomSrc} onClose={() => setZoomSrc(null)} />
+      <ScratchpadOverlay
+        open={draftOpen}
+        onClose={() => setDraftOpen(false)}
+        draftKey={q?.uid || "wb_global"}
+        isDark={prefs.theme === "dark"}
+      />
     </div>
   );
 }
