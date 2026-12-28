@@ -3,7 +3,7 @@
 面向公考行测备考场景打造的浏览器扩展：为粉笔行测解析页提供 **Shadow DOM 隔离三栏专注复盘工作台**，并内置完整的本地错题本、套题成绩追踪、艾宾浩斯间隔复习、**批量上传与 AI 视觉主动识别**，以及 **WebDAV 跨设备云端备份**。
 
 ---
-![Uploading image.png…]()
+<img width="1892" height="976" alt="image" src="https://github.com/user-attachments/assets/9f2a8740-934b-493d-a84b-334d1019d660" />
 
 ## 分支与 UI 版本说明
 
