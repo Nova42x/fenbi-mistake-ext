@@ -64,9 +64,14 @@ export function cleanFenbiNoiseHtml(html: string | undefined | null): string {
   if (!html) return "";
   let out = String(html)
     .replace(
+      /<(div|section|ul|p|span|nav)\b[^>]*>(?:\s*<[^>]+>\s*)*(?:复制|取消高亮|高亮|清除高亮|高亮笔记)(?:\s*<\/[^>]+>\s*|\s*<[^>]+>\s*)*(?:高亮|复制|取消高亮|清除高亮|高亮笔记)(?:\s*<\/[^>]+>\s*)*<\/\1>/gi,
+      "",
+    )
+    .replace(
       /<(button|a|span|div|p|li)\b[^>]*>\s*(?:<[^>]+>\s*)*(?:复制高亮|取消高亮|清除高亮|高亮笔记|收起材料|展开材料)(?:\s*<[^>]+>)*\s*<\/\1>/gi,
       "",
     )
+    .replace(/复制(?:\s|&nbsp;|<[^>]+>)*高亮/gi, "")
     .replace(FENBI_UI_NOISE_RE, "");
   out = out.replace(/(?:<(p|div|span)\b[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/\1>\s*)+$/gi, "");
   return out.trim();
