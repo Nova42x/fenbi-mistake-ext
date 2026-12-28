@@ -1,0 +1,28 @@
+{
+  "name": "fenbi-mistake-ext-src",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --config vite.content.config.ts"
+  },
+  "dependencies": {
+    "@remixicon/react": "^4.6.0",
+    "motion": "^15.0.3",
+    "react": "^19.1.0",
+    "react-aria-components": "^1.13.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/chrome": "^0.0.320",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.6.0",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.4"
+  }
+}

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "粉笔行测专注复盘 & 错题本 (BoardUI)",
-  "version": "2.3.0",
-  "description": "基于 BoardUI 设计系统全面重构：粉笔行测解析页三栏专注复盘工作台 + 八大模块错题本、套题追踪、艾宾浩斯间隔复习与深浅色/强调色同步。",
+  "version": "2.4.0",
+  "description": "基于 BoardUI 设计系统全面重构：粉笔行测解析页三栏专注复盘工作台 + 八大模块错题本、套题追踪、批量上传、WebDAV 云端备份与深浅色/强调色同步。",
   "permissions": [
     "storage",
     "unlimitedStorage",
@@ -11,8 +11,7 @@
   "host_permissions": [
     "https://spa.fenbi.com/*",
     "https://*/*",
-    "http://localhost/*",
-    "http://127.0.0.1/*"
+    "http://*/*"
   ],
   "icons": {
     "16": "icons/icon16.png",

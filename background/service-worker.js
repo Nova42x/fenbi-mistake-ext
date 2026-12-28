@@ -97,6 +97,30 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           });
           break;
         }
+        case "WEBDAV_FETCH": {
+          const init = {
+            method: msg.method || "GET",
+            headers: msg.headers || {},
+            credentials: "omit"
+          };
+          if (msg.body !== undefined && msg.body !== null) {
+            init.body = msg.body;
+          }
+          const resp = await fetch(msg.url, init);
+          const text = await resp.text().catch(() => "");
+          const respHeaders = {};
+          resp.headers.forEach((v, k) => {
+            respHeaders[k.toLowerCase()] = v;
+          });
+          sendResponse({
+            ok: resp.ok,
+            status: resp.status,
+            statusText: resp.statusText,
+            text,
+            headers: respHeaders
+          });
+          break;
+        }
         case "REFRESH_BADGE": {
           await updateBadge();
           sendResponse({ ok: true });
