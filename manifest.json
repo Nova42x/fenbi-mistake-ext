@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "粉笔行测专注复盘 & 错题本 (shadcn/ui)",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "基于 shadcn/ui (New York v4) 全面重构：极简高对比度 Zinc 设计语言 + 八大错题复盘视图 + Shadow DOM 粉笔解析工作台与 6 色主题切换。",
   "permissions": [
     "storage",
@@ -11,8 +11,7 @@
   "host_permissions": [
     "https://spa.fenbi.com/*",
     "https://*/*",
-    "http://localhost/*",
-    "http://127.0.0.1/*"
+    "http://*/*"
   ],
   "icons": {
     "16": "icons/icon16.png",

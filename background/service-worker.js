@@ -7,7 +7,7 @@ async function updateBadge() {
     const text = stats.total > 0 ? (stats.total > 999 ? "999+" : String(stats.total)) : "";
     await chrome.action.setBadgeText({ text });
     await chrome.action.setBadgeBackgroundColor({
-      color: stats.dueCount > 0 ? "#dc2626" : "#18181b"
+      color: stats.dueCount > 0 ? "#ef4444" : "#2563eb"
     });
   } catch (_) {}
 }
@@ -94,6 +94,30 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
             status: resp.status,
             statusText: resp.statusText,
             text
+          });
+          break;
+        }
+        case "WEBDAV_FETCH": {
+          const init = {
+            method: msg.method || "GET",
+            headers: msg.headers || {},
+            credentials: "omit"
+          };
+          if (msg.body !== undefined && msg.body !== null) {
+            init.body = msg.body;
+          }
+          const resp = await fetch(msg.url, init);
+          const text = await resp.text().catch(() => "");
+          const respHeaders = {};
+          resp.headers.forEach((v, k) => {
+            respHeaders[k.toLowerCase()] = v;
+          });
+          sendResponse({
+            ok: resp.ok,
+            status: resp.status,
+            statusText: resp.statusText,
+            text,
+            headers: respHeaders
           });
           break;
         }
