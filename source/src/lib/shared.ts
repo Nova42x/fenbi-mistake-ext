@@ -48,12 +48,38 @@ export function escapeHtml(s: unknown): string {
     .replace(/"/g, "&quot;");
 }
 
+const FENBI_UI_NOISE_RE =
+  /(?:复制高亮|取消高亮|清除高亮|高亮笔记|收起材料|展开材料)/g;
+
+export function cleanFenbiNoiseText(text: string | undefined | null): string {
+  if (!text) return "";
+  return String(text)
+    .replace(FENBI_UI_NOISE_RE, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export function cleanFenbiNoiseHtml(html: string | undefined | null): string {
+  if (!html) return "";
+  let out = String(html)
+    .replace(
+      /<(button|a|span|div|p|li)\b[^>]*>\s*(?:<[^>]+>\s*)*(?:复制高亮|取消高亮|清除高亮|高亮笔记|收起材料|展开材料)(?:\s*<[^>]+>)*\s*<\/\1>/gi,
+      "",
+    )
+    .replace(FENBI_UI_NOISE_RE, "");
+  out = out.replace(/(?:<(p|div|span)\b[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/\1>\s*)+$/gi, "");
+  return out.trim();
+}
+
 export function normalizeMediaHtml(html: string | undefined | null): string {
   if (!html) return "";
-  return String(html)
-    .replace(/(<img\b[^>]*\bsrc=["'])\/\//gi, "$1https://")
-    .replace(/(<img\b[^>]*\bsrc=["'])\/([^/])/gi, "$1https://spa.fenbi.com/$2")
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  return cleanFenbiNoiseHtml(
+    String(html)
+      .replace(/(<img\b[^>]*\bsrc=["'])\/\//gi, "$1https://")
+      .replace(/(<img\b[^>]*\bsrc=["'])\/([^/])/gi, "$1https://spa.fenbi.com/$2")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ""),
+  );
 }
 
 export function hashText(str: string): string {

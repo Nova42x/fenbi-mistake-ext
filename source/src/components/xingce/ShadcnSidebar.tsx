@@ -7,23 +7,16 @@ import {
   FileBarChart2,
   Flame,
   LayoutDashboard,
-  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   PlusCircle,
   RotateCcw,
-  Sun,
+  Settings,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import {
-  SHADCN_COLORS,
-  applyShadcnTheme,
-  type ShadcnColor,
-  type ShadcnMode,
-} from "@/lib/theme-sync";
 import type { AggregateStats, PageKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -48,24 +41,19 @@ const TOOL_NAV: NavItem[] = [
   { key: "weekly", label: "复盘周报", icon: FileBarChart2 },
   { key: "methods", label: "方法速查", icon: Compass },
   { key: "backup", label: "数据备份", icon: Database },
+  { key: "settings", label: "系统设置", icon: Settings },
 ];
 
 interface ShadcnSidebarProps {
   activePage: PageKey;
   onNavigate: (page: PageKey) => void;
   stats: AggregateStats;
-  mode: ShadcnMode;
-  color: ShadcnColor;
-  onThemeChange: (mode: ShadcnMode, color: ShadcnColor) => void;
 }
 
 export function ShadcnSidebar({
   activePage,
   onNavigate,
   stats,
-  mode,
-  color,
-  onThemeChange,
 }: ShadcnSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
 
@@ -184,9 +172,9 @@ export function ShadcnSidebar({
           <nav className="flex flex-col gap-0.5">{TOOL_NAV.map(renderItem)}</nav>
         </div>
 
-        {/* Footer Summary + Theme Switcher */}
-        <div className="mt-2 flex flex-col gap-2 pt-2">
-          {!collapsed && (
+        {/* Footer Summary */}
+        {!collapsed && (
+          <div className="mt-2 flex flex-col gap-2 pt-2">
             <button
               type="button"
               onClick={() => onNavigate(stats.dueCount > 0 ? "review" : "exams")}
@@ -214,54 +202,8 @@ export function ShadcnSidebar({
                 </span>
               </div>
             </button>
-          )}
-
-          {/* Mode + Theme Color Selector */}
-          <div
-            className={cn(
-              "flex items-center rounded-lg border border-sidebar-border bg-card p-1.5 shadow-xs",
-              collapsed ? "justify-center" : "justify-between gap-2",
-            )}
-          >
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7 shrink-0"
-              title={mode === "dark" ? "切换浅色模式" : "切换深色模式"}
-              onClick={() => {
-                const nextMode: ShadcnMode = mode === "dark" ? "light" : "dark";
-                applyShadcnTheme(nextMode, color);
-                onThemeChange(nextMode, color);
-              }}
-            >
-              {mode === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-            </Button>
-
-            {!collapsed && (
-              <div className="flex items-center gap-1.5 pe-1" role="radiogroup" aria-label="主题色">
-                {SHADCN_COLORS.map((c) => {
-                  const active = color === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      title={`shadcn 主题：${c.label}`}
-                      onClick={() => {
-                        applyShadcnTheme(mode, c.id);
-                        onThemeChange(mode, c.id);
-                      }}
-                      className={cn(
-                        "size-4 rounded-full transition-transform cursor-pointer border border-black/15 dark:border-white/25",
-                        active ? "scale-115 ring-2 ring-ring ring-offset-1 ring-offset-card" : "opacity-75 hover:opacity-100 hover:scale-110",
-                      )}
-                      style={{ backgroundColor: c.dot }}
-                    />
-                  );
-                })}
-              </div>
-            )}
           </div>
-        </div>
+        )}
       </aside>
     </TooltipProvider>
   );

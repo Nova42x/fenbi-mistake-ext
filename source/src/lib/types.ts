@@ -139,4 +139,5 @@ export type PageKey =
   | "review"
   | "weekly"
   | "backup"
-  | "methods";
+  | "methods"
+  | "settings";

@@ -1,4 +1,4 @@
-import { buildQuestionId, hashText, normalizeMediaHtml } from "@/lib/shared";
+import { buildQuestionId, cleanFenbiNoiseHtml, cleanFenbiNoiseText, hashText, normalizeMediaHtml } from "@/lib/shared";
 import type { ExamModuleStat, MistakeRecord, QuestionOption, ScrapedQuestion } from "@/lib/types";
 
 export const SOLUTION_PATH_RE = /\/ti\/exam\/solution\//;
@@ -76,9 +76,23 @@ function extractMaterialInfo(tiEl: Element): { html: string; text: string } {
     }
   }
   if (!best) return { html: "", text: "" };
+  const clone = best.cloneNode(true) as Element;
+  clone
+    .querySelectorAll(
+      'button, [role="button"], [class*="highlight-tool"], [class*="highlight-menu"], [class*="highlight-btn"], [class*="copy-btn"], [class*="copy-high"], [class*="tooltip"], [class*="popover"], app-highlight-bar, app-material-toolbar',
+    )
+    .forEach((node) => node.remove());
+  const noiseOnlyRe = /^(?:复制高亮|取消高亮|清除高亮|高亮笔记|高亮|复制|标记|收起材料|展开材料|\s)+$/;
+  Array.from(clone.querySelectorAll("*")).forEach((el) => {
+    if (el.querySelector("img, table, svg, canvas")) return;
+    const t = (el.textContent || "").trim();
+    if (t && noiseOnlyRe.test(t)) {
+      el.remove();
+    }
+  });
   return {
-    html: normalizeMediaHtml(best.innerHTML),
-    text: (best.textContent || "").replace(/\s+/g, " ").trim(),
+    html: cleanFenbiNoiseHtml(normalizeMediaHtml(clone.innerHTML)),
+    text: cleanFenbiNoiseText((clone.textContent || "").replace(/\s+/g, " ").trim()),
   };
 }
 
