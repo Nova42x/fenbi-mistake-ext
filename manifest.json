@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "粉笔行测专注复盘 & 错题本",
+  "version": "1.0.0",
+  "description": "将粉笔网行测解析页升级为三栏专注复盘工作台，支持一键收集整卷或单道错题，并汇总为带模块统计、标签笔记、间隔复习重做、导出与打印的错题本。",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://spa.fenbi.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "粉笔行测错题本",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://spa.fenbi.com/*"
+      ],
+      "js": [
+        "shared/render-utils.js",
+        "content/workbench.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
