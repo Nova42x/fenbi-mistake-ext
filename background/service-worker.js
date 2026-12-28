@@ -82,6 +82,21 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           sendResponse({ ok: true });
           break;
         }
+        case "AI_FETCH": {
+          const resp = await fetch(msg.url, {
+            method: "POST",
+            headers: msg.headers || { "Content-Type": "application/json" },
+            body: JSON.stringify(msg.body || {})
+          });
+          const text = await resp.text().catch(() => "");
+          sendResponse({
+            ok: resp.ok,
+            status: resp.status,
+            statusText: resp.statusText,
+            text
+          });
+          break;
+        }
         case "REFRESH_BADGE": {
           await updateBadge();
           sendResponse({ ok: true });
