@@ -7,7 +7,7 @@ async function updateBadge() {
     const text = stats.total > 0 ? (stats.total > 999 ? "999+" : String(stats.total)) : "";
     await chrome.action.setBadgeText({ text });
     await chrome.action.setBadgeBackgroundColor({
-      color: stats.dueCount > 0 ? "#e15241" : "#1e2d4d"
+      color: stats.dueCount > 0 ? "#ef4444" : "#2563eb"
     });
   } catch (_) {}
 }
