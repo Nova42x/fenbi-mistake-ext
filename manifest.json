@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "粉笔行测专注复盘 & 错题本 (BoardUI)",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "基于 BoardUI 设计系统全面重构：粉笔行测解析页三栏专注复盘工作台 + 八大模块错题本、套题追踪、批量上传、WebDAV 云端备份与深浅色/强调色同步。",
   "permissions": [
     "storage",

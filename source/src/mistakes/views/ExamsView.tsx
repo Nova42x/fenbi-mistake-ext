@@ -15,7 +15,7 @@ import { AlertDialog, Modal, ModalBody, ModalFooter, ModalHeader } from "@/compo
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
 import { Textarea } from "@/components/base/textarea/textarea";
 import { toast } from "@/components/base/toast/toast";
-import { ExamTrendChart } from "@/components/xingce/ExamTrendChart";
+import { ExamComboChart, ModuleRadarChart } from "@/components/xingce/BoardCharts";
 import { deleteExam, upsertExam } from "@/lib/db";
 import { MODULES } from "@/lib/shared";
 import type { AggregateStats, ExamModuleStat, ExamRecord } from "@/lib/types";
@@ -143,21 +143,38 @@ export function ExamsView({
 
       <StatCards variant="footer" stats={kpis} />
 
-      <section className="flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
-        <div className="flex items-center justify-between">
-          <h2 className="text-headline-semibold text-text-primary">正确率变化趋势</h2>
-          <span className="text-caption-1-medium text-text-tertiary">最近 {Math.min(12, exams.length)} 套</span>
-        </div>
-        <ExamTrendChart
-          exams={exams}
-          maxBars={12}
-          emptyAction={
-            <Button variant="primary" size="small" leadingIcon={RiAddLine} onClick={() => onModalOpenChange(true)}>
-              记录第一套模考
-            </Button>
-          }
-        />
-      </section>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <section className="xl:col-span-2 flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <h2 className="text-headline-semibold text-text-primary">正确率 & 题量组合趋势</h2>
+              <Chip color="blue" variant="caption">
+                组合图表
+              </Chip>
+            </div>
+            <span className="text-caption-1-medium text-text-tertiary">最近 {Math.min(12, exams.length)} 套</span>
+          </div>
+          <ExamComboChart
+            exams={exams}
+            maxBars={12}
+            emptyAction={
+              <Button variant="primary" size="small" leadingIcon={RiAddLine} onClick={() => onModalOpenChange(true)}>
+                记录第一套模考
+              </Button>
+            }
+          />
+        </section>
+
+        <section className="flex flex-col justify-between gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
+          <div className="flex items-center justify-between">
+            <h2 className="text-headline-semibold text-text-primary">分模块表现雷达</h2>
+            <Chip color="lime" variant="caption">
+              雷达图
+            </Chip>
+          </div>
+          <ModuleRadarChart stats={stats} exams={exams} />
+        </section>
+      </div>
 
       <section className="flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
         <div className="flex items-center justify-between">

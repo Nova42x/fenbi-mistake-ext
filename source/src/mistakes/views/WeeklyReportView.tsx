@@ -10,6 +10,12 @@ import { StatCards, type Stat } from "@/components/application/dashboard/stat-ca
 import { Chip } from "@/components/base/badges/chip";
 import { Button } from "@/components/base/buttons/button";
 import { toast } from "@/components/base/toast/toast";
+import {
+  BoardBarList,
+  MasteryFunnelChart,
+  StudyAreaChart,
+  StudyHeatmapChart,
+} from "@/components/xingce/BoardCharts";
 import { DAY_MS, downloadFile, todayBannerText } from "@/lib/shared";
 import type { AggregateStats, ExamRecord, MistakeRecord } from "@/lib/types";
 
@@ -35,6 +41,13 @@ export function WeeklyReportView({ stats, mistakes, exams }: WeeklyReportViewPro
   const kpTop = Object.entries(kpMap)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8);
+
+  const kpBarItems = kpTop.map(([k, v]) => ({
+    key: k,
+    label: k,
+    value: v,
+    suffix: " 题",
+  }));
 
   const weakestMod = modRank[0] ? `${modRank[0][0]}（${modRank[0][1].total} 题）` : "暂无";
   const topReason = reasonRank[0] ? `${reasonRank[0][0]}（${reasonRank[0][1]} 次）` : "暂未标记错因";
@@ -107,7 +120,7 @@ export function WeeklyReportView({ stats, mistakes, exams }: WeeklyReportViewPro
         <div className="flex flex-col gap-1">
           <h1 className="text-title-1-semibold text-text-primary">复盘周报</h1>
           <p className="text-body-regular text-text-secondary">
-            自动汇总近 7 天错题收录、复习打卡、套题趋势与核心失分画像
+            自动汇总近 14 天刷题节奏、12 周复盘热力图、错题消化转化漏斗与核心失分画像
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -141,40 +154,71 @@ export function WeeklyReportView({ stats, mistakes, exams }: WeeklyReportViewPro
 
       <StatCards variant="footer" stats={kpis} />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
-          <h2 className="text-headline-semibold text-text-primary">高频薄弱考点 Top 8</h2>
-          {kpTop.length ? (
-            <div className="flex flex-wrap gap-2">
-              {kpTop.map(([k, v]) => (
-                <Chip key={k} color="blue" variant="subtle">
-                  {k} · {v} 题
-                </Chip>
-              ))}
-            </div>
-          ) : (
-            <p className="text-body-2-regular text-text-tertiary">
-              收录粉笔错题或手动填写考点后将自动汇总薄弱考点排行。
-            </p>
-          )}
+      {/* Charts Row 1: 14-day Area Chart + Mastery Conversion Funnel */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <section className="xl:col-span-2 flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
+          <div className="flex items-center justify-between">
+            <h2 className="text-headline-semibold text-text-primary">近 14 天刷题与复习节奏</h2>
+            <Chip color="lime" variant="caption">
+              面积图
+            </Chip>
+          </div>
+          <StudyAreaChart mistakes={mistakes} />
         </section>
 
         <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
-          <h2 className="text-headline-semibold text-text-primary">下周提分行动建议</h2>
-          <ul className="flex flex-col gap-2 text-body-2-regular text-text-secondary list-disc ps-5">
-            <li>
-              优先清空当前 <b className="text-text-primary">{stats.dueCount}</b> 道今日待复习错题，稳固记忆曲线。
-            </li>
-            <li>
-              最需加强模块：<b className="text-text-primary">{weakestMod}</b>；首要失分错因：
-              <b className="text-text-primary">{topReason}</b>。
-            </li>
-            <li>
-              善用「错题本 → 打印错题卷」生成纯白板练习卷，考前 7 天限时二刷检验真掌握。
-            </li>
-          </ul>
+          <div className="flex items-center justify-between">
+            <h2 className="text-headline-semibold text-text-primary">错题消化转化漏斗</h2>
+            <Chip color="blue" variant="caption">
+              漏斗图
+            </Chip>
+          </div>
+          <MasteryFunnelChart mistakes={mistakes} />
         </section>
       </div>
+
+      {/* Charts Row 2: 12-week Contribution Heatmap + Top Keypoints Bar List */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
+          <div className="flex items-center justify-between">
+            <h2 className="text-headline-semibold text-text-primary">近 12 周复盘贡献记录</h2>
+            <Chip color="lime" variant="caption">
+              热力图
+            </Chip>
+          </div>
+          <StudyHeatmapChart mistakes={mistakes} />
+        </section>
+
+        <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
+          <div className="flex items-center justify-between">
+            <h2 className="text-headline-semibold text-text-primary">高频薄弱考点 Top 8</h2>
+            <Chip color="blue" variant="caption">
+              条形列表
+            </Chip>
+          </div>
+          <BoardBarList
+            items={kpBarItems}
+            tone="violet"
+            emptyText="收录粉笔错题或手动填写考点后将自动汇总薄弱考点排行。"
+          />
+        </section>
+      </div>
+
+      <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
+        <h2 className="text-headline-semibold text-text-primary">下周提分行动建议</h2>
+        <ul className="flex flex-col gap-2 text-body-2-regular text-text-secondary list-disc ps-5">
+          <li>
+            优先清空当前 <b className="text-text-primary">{stats.dueCount}</b> 道今日待复习错题，稳固记忆曲线。
+          </li>
+          <li>
+            最需加强模块：<b className="text-text-primary">{weakestMod}</b>；首要失分错因：
+            <b className="text-text-primary">{topReason}</b>。
+          </li>
+          <li>
+            善用「错题本 → 打印错题卷」生成纯白板练习卷，考前 7 天限时二刷检验真掌握。
+          </li>
+        </ul>
+      </section>
 
       <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
         <div className="flex items-center justify-between">
