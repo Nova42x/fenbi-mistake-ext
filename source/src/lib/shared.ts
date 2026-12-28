@@ -63,12 +63,18 @@ export function cleanFenbiNoiseText(text: string | undefined | null): string {
 export function cleanFenbiNoiseHtml(html: string | undefined | null): string {
   if (!html) return "";
   let out = String(html)
+    // 移除被多标签拆分的“复制 + 高亮”悬浮工具栏（如 <div><span>复制</span><span>高亮</span></div>）
+    .replace(
+      /<(div|section|ul|p|span|nav)\b[^>]*>(?:\s*<[^>]+>\s*)*(?:复制|取消高亮|高亮|清除高亮|高亮笔记)(?:\s*<\/[^>]+>\s*|\s*<[^>]+>\s*)*(?:高亮|复制|取消高亮|清除高亮|高亮笔记)(?:\s*<\/[^>]+>\s*)*<\/\1>/gi,
+      "",
+    )
     // 移除包含“复制高亮/取消高亮”的独立按钮或块级/行内元素
     .replace(
       /<(button|a|span|div|p|li)\b[^>]*>\s*(?:<[^>]+>\s*)*(?:复制高亮|取消高亮|清除高亮|高亮笔记|收起材料|展开材料)(?:\s*<[^>]+>)*\s*<\/\1>/gi,
       "",
     )
-    // 兜底清除纯文本残留
+    // 兜底清除中间夹空白或行内标签的“复制...高亮”及纯文本残留
+    .replace(/复制(?:\s|&nbsp;|<[^>]+>)*高亮/gi, "")
     .replace(FENBI_UI_NOISE_RE, "");
   // 清理移除后残留的尾部空标签
   out = out.replace(/(?:<(p|div|span)\b[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/\1>\s*)+$/gi, "");
