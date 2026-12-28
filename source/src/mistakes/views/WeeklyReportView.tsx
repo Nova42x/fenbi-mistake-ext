@@ -4,12 +4,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  BoardBarList,
+  MasteryFunnelChart,
+  StudyAreaChart,
+  StudyHeatmapChart,
+} from "@/components/xingce/BoardCharts";
 import { DAY_MS, downloadFile, todayBannerText } from "@/lib/shared";
 import type { AggregateStats, ExamRecord, MistakeRecord } from "@/lib/types";
 
@@ -32,7 +39,16 @@ export function WeeklyReportView({ stats, mistakes, exams }: WeeklyReportViewPro
   mistakes.forEach((q) => {
     if (q.keypoint) kpMap[q.keypoint] = (kpMap[q.keypoint] || 0) + 1;
   });
-  const kpTop = Object.entries(kpMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const kpTop = Object.entries(kpMap)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8);
+
+  const kpBarItems = kpTop.map(([k, v]) => ({
+    key: k,
+    label: k,
+    value: v,
+    suffix: " 题",
+  }));
 
   const weakestMod = modRank[0] ? `${modRank[0][0]}（${modRank[0][1].total} 题）` : "暂无";
   const topReason = reasonRank[0] ? `${reasonRank[0][0]}（${reasonRank[0][1]} 次）` : "暂未标记错因";
@@ -66,7 +82,7 @@ export function WeeklyReportView({ stats, mistakes, exams }: WeeklyReportViewPro
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold tracking-tight">复盘周报</h1>
           <p className="text-sm text-muted-foreground">
-            自动汇总近 7 天错题收录、复习打卡、套题表现与核心失分画像
+            自动汇总近 14 天刷题节奏、12 周复盘热力图、错题转化漏斗与核心失分画像
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -100,67 +116,121 @@ export function WeeklyReportView({ stats, mistakes, exams }: WeeklyReportViewPro
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardHeader>
-            <CardDescription className="flex items-center gap-1.5"><PlusSquare className="size-3.5" /> 近 7 天新增错题</CardDescription>
+            <CardDescription className="flex items-center gap-1.5">
+              <PlusSquare className="size-3.5" /> 近 7 天新增错题
+            </CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums">{weekAdded.length} 题</CardTitle>
           </CardHeader>
           <CardFooter className="text-xs text-muted-foreground">错题本累计 {stats.total} 题</CardFooter>
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription className="flex items-center gap-1.5"><CheckCircle2 className="size-3.5" /> 近 7 天完成复习</CardDescription>
+            <CardDescription className="flex items-center gap-1.5">
+              <CheckCircle2 className="size-3.5" /> 近 7 天完成复习
+            </CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums">{weekReviewed.length} 题</CardTitle>
           </CardHeader>
           <CardFooter className="text-xs text-muted-foreground">当前整体掌握率 {stats.masteryRate}%</CardFooter>
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription className="flex items-center gap-1.5"><BarChart3 className="size-3.5" /> 近 7 天套题数</CardDescription>
+            <CardDescription className="flex items-center gap-1.5">
+              <BarChart3 className="size-3.5" /> 近 7 天套题数
+            </CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums">{weekExams.length} 套</CardTitle>
           </CardHeader>
           <CardFooter className="text-xs text-muted-foreground">累计已录 {stats.examCount} 套</CardFooter>
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription className="flex items-center gap-1.5"><Target className="size-3.5" /> 重点攻坚模块</CardDescription>
+            <CardDescription className="flex items-center gap-1.5">
+              <Target className="size-3.5" /> 重点攻坚模块
+            </CardDescription>
             <CardTitle className="text-xl font-semibold truncate">{modRank[0] ? modRank[0][0] : "—"}</CardTitle>
           </CardHeader>
           <CardFooter className="truncate text-xs text-muted-foreground">头号错因：{topReason}</CardFooter>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
+      {/* Charts Row 1: Area Chart + Funnel Chart */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">高频薄弱考点 Top 8</CardTitle>
+            <CardTitle className="text-base">近 14 天刷题与复习节奏</CardTitle>
+            <CardDescription>每日新增错题与完成复习趋势对比</CardDescription>
+            <CardAction>
+              <Badge variant="secondary">面积图</Badge>
+            </CardAction>
           </CardHeader>
           <CardContent>
-            {kpTop.length ? (
-              <div className="flex flex-wrap gap-2">
-                {kpTop.map(([k, v]) => (
-                  <Badge key={k} variant="secondary">
-                    {k} · {v} 题
-                  </Badge>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">收录粉笔错题或手动填写考点后自动汇总。</p>
-            )}
+            <StudyAreaChart mistakes={mistakes} />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">下周提分行动建议</CardTitle>
+            <CardTitle className="text-base">错题消化转化漏斗</CardTitle>
+            <CardDescription>从收录到彻底掌握的闭环转化</CardDescription>
+            <CardAction>
+              <Badge variant="secondary">漏斗图</Badge>
+            </CardAction>
           </CardHeader>
           <CardContent>
-            <ul className="flex flex-col gap-2 text-xs text-muted-foreground list-disc ps-4 leading-relaxed">
-              <li>优先清空当前 <b className="text-foreground">{stats.dueCount}</b> 道今日待复习错题。</li>
-              <li>最需加强模块：<b className="text-foreground">{weakestMod}</b>；首要错因：<b className="text-foreground">{topReason}</b>。</li>
-              <li>善用「错题本 → 打印错题卷」生成纯白板练习卷，考前限时二刷。</li>
-            </ul>
+            <MasteryFunnelChart mistakes={mistakes} />
           </CardContent>
         </Card>
       </div>
+
+      {/* Charts Row 2: Contribution Heatmap + Top Keypoints Bar List */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">近 12 周复盘贡献记录</CardTitle>
+            <CardDescription>悬停格子查看每日收录与复习量</CardDescription>
+            <CardAction>
+              <Badge variant="secondary">热力图</Badge>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <StudyHeatmapChart mistakes={mistakes} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">高频薄弱考点 Top 8</CardTitle>
+            <CardDescription>按错题细分考点频次排行</CardDescription>
+            <CardAction>
+              <Badge variant="secondary">条形列表</Badge>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <BoardBarList
+              items={kpBarItems}
+              tone="violet"
+              emptyText="收录粉笔错题或手动填写考点后自动汇总。"
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">下周提分行动建议</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="flex flex-col gap-2 text-xs text-muted-foreground list-disc ps-4 leading-relaxed">
+            <li>
+              优先清空当前 <b className="text-foreground">{stats.dueCount}</b> 道今日待复习错题。
+            </li>
+            <li>
+              最需加强模块：<b className="text-foreground">{weakestMod}</b>；首要错因：
+              <b className="text-foreground">{topReason}</b>。
+            </li>
+            <li>善用「错题本 → 打印错题卷」生成纯白板练习卷，考前限时二刷。</li>
+          </ul>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

@@ -41,7 +41,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { ShadcnExamChart } from "@/components/xingce/ShadcnChart";
+import { ExamComboChart, ModuleRadarChart } from "@/components/xingce/BoardCharts";
 import { deleteExam, upsertExam } from "@/lib/db";
 import { MODULES } from "@/lib/shared";
 import type { AggregateStats, ExamModuleStat, ExamRecord } from "@/lib/types";
@@ -181,23 +181,41 @@ export function ExamsView({
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">正确率变化趋势</CardTitle>
-          <CardDescription>最近 {Math.min(12, exams.length)} 套模考</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ShadcnExamChart
-            exams={exams}
-            maxBars={12}
-            emptyAction={
-              <Button size="sm" onClick={() => onModalOpenChange(true)}>
-                <Plus className="size-4" /> 记录第一套模考
-              </Button>
-            }
-          />
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader>
+            <CardTitle className="text-base">正确率 & 题量组合趋势</CardTitle>
+            <CardDescription>最近 {Math.min(12, exams.length)} 套模考</CardDescription>
+            <CardAction>
+              <Badge variant="secondary">组合图表</Badge>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <ExamComboChart
+              exams={exams}
+              maxBars={12}
+              emptyAction={
+                <Button size="sm" onClick={() => onModalOpenChange(true)}>
+                  <Plus className="size-4" /> 记录第一套模考
+                </Button>
+              }
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardHeader>
+            <CardTitle className="text-base">分模块表现雷达</CardTitle>
+            <CardDescription>六大模块综合正确率 / 掌握度</CardDescription>
+            <CardAction>
+              <Badge variant="secondary">雷达图</Badge>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <ModuleRadarChart stats={stats} exams={exams} />
+          </CardContent>
+        </Card>
+      </div>
 
       <Card>
         <CardHeader>
