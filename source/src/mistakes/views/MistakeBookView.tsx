@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Download,
   ExternalLink,
+  PenTool,
   Printer,
   Search,
   Sparkles,
@@ -39,6 +40,7 @@ import {
   RichMaterial,
   RichStem,
 } from "@/components/xingce/QuestionRenderer";
+import { ScratchpadOverlay } from "@/components/xingce/ScratchpadOverlay";
 import { deleteMistakes, notifyBadge, patchMistake } from "@/lib/db";
 import {
   ERROR_REASON_PRESETS,
@@ -85,6 +87,7 @@ export function MistakeBookView({
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [smartAnalysis, setSmartAnalysis] = useState(true);
   const [activeBlank, setActiveBlank] = useState(-1);
+  const [draftOpen, setDraftOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
   const [noteStatus, setNoteStatus] = useState("失焦自动保存");
   const [deleteTargetIds, setDeleteTargetIds] = useState<string[] | null>(null);
@@ -387,6 +390,14 @@ export function MistakeBookView({
                     {activeItem.starred ? "已星标" : "星标"}
                   </Button>
                   <Button
+                    variant={draftOpen ? "default" : "outline"}
+                    size="sm"
+                    className="h-7 px-2.5 text-xs"
+                    onClick={() => setDraftOpen((v) => !v)}
+                  >
+                    <PenTool className="size-3.5" /> 草稿纸
+                  </Button>
+                  <Button
                     variant="outline"
                     size="sm"
                     className="h-7 px-2.5 text-xs"
@@ -627,6 +638,12 @@ export function MistakeBookView({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ScratchpadOverlay
+        open={draftOpen}
+        onClose={() => setDraftOpen(false)}
+        draftKey={activeItem ? `book_${activeItem.id}` : "book_global"}
+      />
     </div>
   );
 }

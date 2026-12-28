@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Sparkles, Star, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, PenTool, Sparkles, Star, Target } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import {
   RichMaterial,
   RichStem,
 } from "@/components/xingce/QuestionRenderer";
+import { ScratchpadOverlay } from "@/components/xingce/ScratchpadOverlay";
 import { notifyBadge, patchMistake } from "@/lib/db";
 import { MASTERY_META, calcNextReviewAt, isDue } from "@/lib/shared";
 import type { MistakeRecord } from "@/lib/types";
@@ -39,6 +40,7 @@ export function ReviewView({
   const [pickedKey, setPickedKey] = useState("");
   const [activeBlank, setActiveBlank] = useState(-1);
   const [smartAnalysis, setSmartAnalysis] = useState(true);
+  const [draftOpen, setDraftOpen] = useState(false);
 
   useEffect(() => {
     setIdx(startIndex);
@@ -88,6 +90,9 @@ export function ReviewView({
       } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "k") {
         e.preventDefault();
         jumpTo(safeIdx - 1);
+      } else if (e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        setDraftOpen((v) => !v);
       } else if (e.key === " ") {
         e.preventDefault();
         if (!maskMode) {
@@ -164,6 +169,14 @@ export function ReviewView({
           </Button>
           <Button variant="outline" size="sm" onClick={() => jumpTo(safeIdx + 1)}>
             下一题 <ArrowRight className="size-3.5" />
+          </Button>
+          <Button
+            variant={draftOpen ? "default" : "outline"}
+            size="sm"
+            title="高透明草稿纸 (D)"
+            onClick={() => setDraftOpen((v) => !v)}
+          >
+            <PenTool className="size-3.5" /> 草稿纸
           </Button>
           <Button
             variant={maskMode ? "default" : "outline"}
@@ -438,6 +451,12 @@ export function ReviewView({
           </div>
         </aside>
       </div>
+
+      <ScratchpadOverlay
+        open={draftOpen}
+        onClose={() => setDraftOpen(false)}
+        draftKey={`review_${q.id}`}
+      />
     </div>
   );
 }

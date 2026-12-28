@@ -8,6 +8,7 @@ import {
   EyeOff,
   Filter,
   PanelRight,
+  PenTool,
   Pin,
   RefreshCw,
   Sparkles,
@@ -25,6 +26,7 @@ import {
   RichMaterial,
   RichStem,
 } from "@/components/xingce/QuestionRenderer";
+import { ScratchpadOverlay } from "@/components/xingce/ScratchpadOverlay";
 import type { ShadcnColor } from "@/lib/theme-sync";
 import type { ScrapedQuestion } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -97,6 +99,7 @@ export function WorkbenchApp() {
   const [activeBlank, setActiveBlank] = useState<number>(-1);
   const [maskRevealed, setMaskRevealed] = useState<boolean>(false);
   const [zoomSrc, setZoomSrc] = useState<string | null>(null);
+  const [draftOpen, setDraftOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string>("");
 
   const matScrollRef = useRef<HTMLDivElement>(null);
@@ -443,6 +446,9 @@ export function WorkbenchApp() {
       } else if (e.key.toLowerCase() === "s") {
         e.preventDefault();
         toggleCollectSingle(questionsRef.current[currentIndexRef.current]);
+      } else if (e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        setDraftOpen((v) => !v);
       } else if (e.key.toLowerCase() === "e") {
         toggleWrongOnly();
       } else if (e.key.toLowerCase() === "c") {
@@ -458,6 +464,10 @@ export function WorkbenchApp() {
         updatePrefs({ theme: next });
         notify(`已切换皮肤：${labels[next]}`);
       } else if (e.key === "Escape") {
+        if (draftOpen) {
+          setDraftOpen(false);
+          return;
+        }
         if (zoomSrc) {
           setZoomSrc(null);
           return;
@@ -634,6 +644,15 @@ export function WorkbenchApp() {
             ))}
           </div>
 
+          <Button
+            variant={draftOpen ? "default" : "outline"}
+            size="sm"
+            className="h-8"
+            title="高透明草稿纸 (D)"
+            onClick={() => setDraftOpen((v) => !v)}
+          >
+            <PenTool className="size-3.5" /> 草稿纸
+          </Button>
           <Button
             variant={prefs.maskMode ? "default" : "outline"}
             size="sm"
@@ -1096,6 +1115,12 @@ export function WorkbenchApp() {
       )}
 
       <ImageLightbox src={zoomSrc} onClose={() => setZoomSrc(null)} />
+      <ScratchpadOverlay
+        open={draftOpen}
+        onClose={() => setDraftOpen(false)}
+        draftKey={q?.uid || "wb_global"}
+        isDark={prefs.theme === "dark"}
+      />
     </div>
   );
 }
