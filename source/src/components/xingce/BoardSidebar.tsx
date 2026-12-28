@@ -11,12 +11,11 @@ import {
   RiMenuFoldLine,
   RiMenuUnfoldLine,
   RiRefreshLine,
+  RiSettings3Line,
 } from "@remixicon/react";
 import { Counter } from "@/components/base/badges/counter";
 import { Divider } from "@/components/base/divider/divider";
 import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
-import { ThemeToggle } from "@/components/application/theme/theme-toggle";
-import { AccentPicker } from "@/components/xingce/AccentPicker";
 import type { AggregateStats, PageKey } from "@/lib/types";
 import { cx } from "@/utils/cx";
 
@@ -41,6 +40,7 @@ const TOOL_NAV: NavItem[] = [
   { key: "weekly", label: "复盘周报", icon: RiFileChartLine },
   { key: "methods", label: "方法速查", icon: RiCompass3Line },
   { key: "backup", label: "数据备份", icon: RiDatabase2Line },
+  { key: "settings", label: "系统设置", icon: RiSettings3Line },
 ];
 
 interface BoardSidebarProps {
@@ -166,9 +166,9 @@ export function BoardSidebar({ activePage, onNavigate, stats }: BoardSidebarProp
         </nav>
       </div>
 
-      {/* Bottom stats & appearance controls */}
-      <div className="mt-2 flex flex-col gap-2.5 pt-2">
-        {!collapsed && (
+      {/* Bottom quick status card */}
+      {!collapsed && (
+        <div className="mt-2 flex flex-col gap-2.5 pt-2">
           <button
             type="button"
             onClick={() => onNavigate(stats.dueCount > 0 ? "review" : "exams")}
@@ -196,25 +196,8 @@ export function BoardSidebar({ activePage, onNavigate, stats }: BoardSidebarProp
               </span>
             </div>
           </button>
-        )}
-
-        {/* Theme & Accent bar */}
-        <div
-          className={cx(
-            "flex items-center rounded-2xl border border-border-button-default bg-background-primary-default p-2 shadow-card",
-            collapsed ? "justify-center" : "justify-between gap-2",
-          )}
-        >
-          {collapsed ? (
-            <ThemeToggle collapsed />
-          ) : (
-            <>
-              <ThemeToggle appearance="sidebar-segmented" size="small" />
-              <AccentPicker compact />
-            </>
-          )}
         </div>
-      </div>
+      )}
     </aside>
   );
 }

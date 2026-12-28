@@ -5,6 +5,7 @@ import { ImageLightbox } from "@/components/xingce/QuestionRenderer";
 import { getAllCustomMethods, getAllExams, getAllMistakes, getStats } from "@/lib/db";
 import {
   MASTERY_META,
+  cleanFenbiNoiseText,
   downloadFile,
   escapeHtml,
   formatDateShort,
@@ -20,6 +21,7 @@ import { MethodsView } from "./views/MethodsView";
 import { MistakeBookView, type BookFilterState } from "./views/MistakeBookView";
 import { OverviewView } from "./views/OverviewView";
 import { ReviewView } from "./views/ReviewView";
+import { SettingsView } from "./views/SettingsView";
 import { WeeklyReportView } from "./views/WeeklyReportView";
 import { cx } from "@/utils/cx";
 
@@ -51,6 +53,7 @@ function resolveHashPage(): PageKey {
     stats: "weekly",
     backup: "backup",
     methods: "methods",
+    settings: "settings",
   };
   return map[h] || "overview";
 }
@@ -178,8 +181,8 @@ export function MistakesApp() {
       if (q.errorReasons?.length) lines.push(`- 错因：${q.errorReasons.join("、")}`);
       if (q.keypoint) lines.push(`- 考点：${q.keypoint}`);
       lines.push("");
-      if (q.materialText) lines.push(`> 材料：${q.materialText}`, "");
-      lines.push(`**题干**：${q.stemText}`, "");
+      if (q.materialText) lines.push(`> 材料：${cleanFenbiNoiseText(q.materialText)}`, "");
+      lines.push(`**题干**：${cleanFenbiNoiseText(q.stemText)}`, "");
       (q.options || []).forEach((o) =>
         lines.push(`- **${o.key}.** ${o.text || "（图片选项）"}`),
       );
@@ -332,6 +335,10 @@ export function MistakesApp() {
 
           {page === "methods" && (
             <MethodsView customMethods={customMethods} onRefresh={loadAll} />
+          )}
+
+          {page === "settings" && (
+            <SettingsView mistakes={mistakes} onRefresh={loadAll} onNavigate={navigate} />
           )}
         </main>
       </div>
