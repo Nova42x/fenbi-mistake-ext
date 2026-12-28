@@ -337,9 +337,7 @@ export function MistakesApp() {
             <MethodsView customMethods={customMethods} onRefresh={loadAll} />
           )}
 
-          {page === "settings" && (
-            <SettingsView mistakes={mistakes} onRefresh={loadAll} onNavigate={navigate} />
-          )}
+          {page === "settings" && <SettingsView />}
         </main>
       </div>
 

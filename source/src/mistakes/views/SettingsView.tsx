@@ -1,9 +1,7 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   RiBrushLine,
   RiCheckLine,
-  RiCloudLine,
-  RiDeleteBin2Line,
   RiEyeLine,
   RiEyeOffLine,
   RiLinkM,
@@ -18,8 +16,6 @@ import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { Switch } from "@/components/base/switch/switch";
 import { toast } from "@/components/base/toast/toast";
-import { patchMistake } from "@/lib/db";
-import { cleanFenbiNoiseHtml, cleanFenbiNoiseText } from "@/lib/shared";
 import {
   AI_PROVIDER_PRESETS,
   CLOUDFLARE_VISION_MODELS,
@@ -31,18 +27,9 @@ import {
   type AiVisionConfig,
 } from "@/lib/smart-recognize";
 import { FEATURED_ACCENTS, getCurrentAccentHue, setGlobalAccent } from "@/lib/theme-sync";
-import type { MistakeRecord, PageKey } from "@/lib/types";
 import { cx } from "@/utils/cx";
 
-interface SettingsViewProps {
-  mistakes: MistakeRecord[];
-  onRefresh: () => Promise<void>;
-  onNavigate: (page: PageKey) => void;
-}
-
-const NOISE_DETECT_RE = /(?:复制高亮|取消高亮|清除高亮|高亮笔记|收起材料|展开材料)/;
-
-export function SettingsView({ mistakes, onRefresh, onNavigate }: SettingsViewProps) {
+export function SettingsView() {
   const activeHue = useSyncExternalStore(
     subscribeAccent,
     getCurrentAccentHue,
@@ -54,22 +41,9 @@ export function SettingsView({ mistakes, onRefresh, onNavigate }: SettingsViewPr
   const [showKey, setShowKey] = useState(false);
   const [testingAi, setTestingAi] = useState(false);
   const [aiStatus, setAiStatus] = useState<{ ok: boolean; text: string } | null>(null);
-  const [cleaningNoise, setCleaningNoise] = useState(false);
 
   const aiReady = isAiConfigReady(aiCfg);
   const currentPreset = AI_PROVIDER_PRESETS.find((p) => p.key === aiCfg.preset);
-
-  const noisyCount = useMemo(
-    () =>
-      mistakes.filter(
-        (m) =>
-          NOISE_DETECT_RE.test(m.materialHtml || "") ||
-          NOISE_DETECT_RE.test(m.materialText || "") ||
-          NOISE_DETECT_RE.test(m.stemHtml || "") ||
-          NOISE_DETECT_RE.test(m.stemText || ""),
-      ).length,
-    [mistakes],
-  );
 
   const handleSelectPreset = (key: AiVisionConfig["preset"]) => {
     const p = AI_PROVIDER_PRESETS.find((x) => x.key === key);
@@ -112,49 +86,12 @@ export function SettingsView({ mistakes, onRefresh, onNavigate }: SettingsViewPr
     }
   };
 
-  const handleCleanNoiseRecords = async () => {
-    setCleaningNoise(true);
-    try {
-      let cleaned = 0;
-      for (const m of mistakes) {
-        const nextMatHtml = cleanFenbiNoiseHtml(m.materialHtml);
-        const nextMatText = cleanFenbiNoiseText(m.materialText);
-        const nextStemHtml = cleanFenbiNoiseHtml(m.stemHtml);
-        const nextStemText = cleanFenbiNoiseText(m.stemText);
-        if (
-          nextMatHtml !== (m.materialHtml || "") ||
-          nextMatText !== (m.materialText || "") ||
-          nextStemHtml !== (m.stemHtml || "") ||
-          nextStemText !== (m.stemText || "")
-        ) {
-          await patchMistake(m.id, {
-            materialHtml: nextMatHtml,
-            materialText: nextMatText,
-            stemHtml: nextStemHtml,
-            stemText: nextStemText,
-          });
-          cleaned += 1;
-        }
-      }
-      await onRefresh();
-      if (cleaned > 0) {
-        toast.success(`已清洗 ${cleaned} 道错题中的「复制高亮」等网页残留文字`);
-      } else {
-        toast.info("全部错题材料已洁净，无需清洗");
-      }
-    } catch (err) {
-      toast.error(`清洗失败：${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      setCleaningNoise(false);
-    }
-  };
-
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-title-1-semibold text-text-primary">系统设置</h1>
         <p className="text-body-regular text-text-secondary">
-          集中管理外观主题、AI 视觉识别与复盘模型接口，以及历史数据维护工具
+          集中管理外观主题与 AI 视觉识别模型接口
         </p>
       </header>
 
@@ -408,48 +345,6 @@ export function SettingsView({ mistakes, onRefresh, onNavigate }: SettingsViewPr
           </Button>
           <Button variant="primary" size="small" leadingIcon={RiSaveLine} onClick={handleSaveAi}>
             保存模型配置
-          </Button>
-        </div>
-      </section>
-
-      {/* 3. Data Maintenance & Shortcuts */}
-      <section className="flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-status-lime-background text-status-lime-text">
-              <RiDeleteBin2Line className="size-5" />
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <h2 className="text-headline-semibold text-text-primary">数据清洗与云端同步</h2>
-              <p className="text-caption-1-regular text-text-secondary">
-                修复旧版本从粉笔抓取材料时混入的「复制高亮」「取消高亮」等网页按钮残字，或前往配置 WebDAV 备份
-              </p>
-            </div>
-          </div>
-          <Chip color={noisyCount > 0 ? "orange" : "lime"} variant="caption">
-            {noisyCount > 0 ? `检测到 ${noisyCount} 题含残字` : "数据洁净"}
-          </Chip>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant={noisyCount > 0 ? "primary" : "secondary"}
-            size="small"
-            leadingIcon={RiDeleteBin2Line}
-            disabled={cleaningNoise}
-            onClick={handleCleanNoiseRecords}
-          >
-            {cleaningNoise
-              ? "正在清洗历史数据..."
-              : `一键清洗「复制高亮」残字${noisyCount > 0 ? ` (${noisyCount} 题)` : ""}`}
-          </Button>
-          <Button
-            variant="secondary"
-            size="small"
-            leadingIcon={RiCloudLine}
-            onClick={() => onNavigate("backup")}
-          >
-            前往 WebDAV 云端备份与导出
           </Button>
         </div>
       </section>

@@ -479,7 +479,38 @@ export function MistakeBookView({
                   onScroll={detailFade.onScroll}
                   className="flex flex-1 flex-col gap-5 overflow-y-auto p-5"
                 >
-                  {/* Stats bar */}
+                  {/* Material if present */}
+                  {activeItem.materialHtml && (
+                    <div className="flex flex-col gap-2 rounded-2xl border border-separator-border bg-background-secondary-default/70 p-4">
+                      <div className="text-caption-1-semibold text-text-secondary">
+                        背景材料（点击图表可放大）
+                      </div>
+                      <div className="max-h-72 overflow-y-auto pe-1">
+                        <RichMaterial html={activeItem.materialHtml} onZoomImage={onZoomImage} />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Stem & Options */}
+                  <RichStem
+                    question={activeItem}
+                    activeBlank={activeBlank}
+                    onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                    onZoomImage={onZoomImage}
+                  />
+
+                  <OptionsList
+                    options={activeItem.options}
+                    isClozeOptions={activeItem.isClozeOptions}
+                    correctKey={activeItem.correctKey}
+                    yourKey={activeItem.yourKey}
+                    status={activeItem.status}
+                    activeBlank={activeBlank}
+                    onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                    onZoomImage={onZoomImage}
+                  />
+
+                  {/* Answer & Stats bar below Question */}
                   <div className="grid grid-cols-5 gap-2 rounded-2xl border border-separator-border bg-background-secondary-default p-3 text-center">
                     <div>
                       <div className="text-headline-semibold text-emerald-600 dark:text-emerald-400">
@@ -512,37 +543,6 @@ export function MistakeBookView({
                       <div className="text-caption-2-medium text-text-tertiary">复习次数</div>
                     </div>
                   </div>
-
-                  {/* Material if present */}
-                  {activeItem.materialHtml && (
-                    <div className="flex flex-col gap-2 rounded-2xl border border-separator-border bg-background-secondary-default/70 p-4">
-                      <div className="text-caption-1-semibold text-text-secondary">
-                        背景材料（点击图表可放大）
-                      </div>
-                      <div className="max-h-72 overflow-y-auto pe-1">
-                        <RichMaterial html={activeItem.materialHtml} onZoomImage={onZoomImage} />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Stem & Options */}
-                  <RichStem
-                    question={activeItem}
-                    activeBlank={activeBlank}
-                    onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                    onZoomImage={onZoomImage}
-                  />
-
-                  <OptionsList
-                    options={activeItem.options}
-                    isClozeOptions={activeItem.isClozeOptions}
-                    correctKey={activeItem.correctKey}
-                    yourKey={activeItem.yourKey}
-                    status={activeItem.status}
-                    activeBlank={activeBlank}
-                    onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                    onZoomImage={onZoomImage}
-                  />
 
                   {/* Review & Editing Box */}
                   <div className="flex flex-col gap-4 rounded-2xl border border-separator-border bg-background-secondary-default/75 p-4">

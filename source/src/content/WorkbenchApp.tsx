@@ -917,7 +917,7 @@ export function WorkbenchApp() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-separator-border bg-background-secondary-default/45 px-4 py-2 text-caption-1-medium text-text-tertiary shrink-0">
                 <span>
                   {q.materialHtml
-                    ? "材料已铺满左栏 · 点击图表放大 · 题目与选项在右侧解析下方"
+                    ? "材料已铺满左栏 · 点击图表放大 · 题目与选项在右侧上方"
                     : q.isClozeOptions
                       ? "点击题干横线或选项词可联动高亮对应空"
                       : "专注单题模式 · 按 S 键快速收录当前题"}
@@ -932,9 +932,71 @@ export function WorkbenchApp() {
               </div>
             </section>
 
-            {/* MIDDLE COLUMN: Stats + Structured Analysis + (ONLY Data Analysis: Question & Options below) */}
+            {/* MIDDLE COLUMN: (Data Analysis: Question & Options on top) + Stats + Structured Analysis */}
             <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default shadow-card">
               <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+                {/* ONLY Data Analysis: Question + Options rendered cleanly on top */}
+                {q.materialHtml && (
+                  <div className="flex flex-col gap-3 border-b border-separator-border pb-4">
+                    <div className="flex items-center gap-2">
+                      <span className="h-4 w-1 rounded-full bg-accent-500" />
+                      <span className="text-body-semibold text-text-primary">题目与选项</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={cx(
+                          "text-headline-semibold tabular-nums",
+                          q.status === "correct"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : q.status === "wrong"
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-text-primary",
+                        )}
+                      >
+                        {q.num}.
+                      </span>
+                      <Chip color="soft" variant="caption">
+                        {q.type}
+                      </Chip>
+                      <Chip color="blue" variant="caption">
+                        {q.module}
+                      </Chip>
+                      {masked ? (
+                        <Chip color="orange" variant="caption">
+                          遮罩自测中
+                        </Chip>
+                      ) : q.status === "correct" ? (
+                        <Chip color="lime" variant="caption">
+                          ✓ 回答正确
+                        </Chip>
+                      ) : q.status === "wrong" ? (
+                        <Chip color="rose" variant="caption">
+                          ✗ 回答错误
+                        </Chip>
+                      ) : null}
+                    </div>
+                    <RichStem
+                      question={q}
+                      masked={masked}
+                      activeBlank={activeBlank}
+                      onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                      onZoomImage={setZoomSrc}
+                    />
+                    <OptionsList
+                      options={q.options}
+                      isClozeOptions={q.isClozeOptions}
+                      splitOptions={prefs.splitOptions}
+                      correctKey={q.correctKey}
+                      yourKey={q.yourKey}
+                      status={q.status}
+                      masked={masked}
+                      activeBlank={activeBlank}
+                      onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                      onZoomImage={setZoomSrc}
+                    />
+                  </div>
+                )}
+
                 {/* Stats strip */}
                 <div className="relative">
                   <div
@@ -1033,68 +1095,6 @@ export function WorkbenchApp() {
                     onZoomImage={setZoomSrc}
                   />
                 </div>
-
-                {/* ONLY Data Analysis: Question + Options rendered cleanly below Analysis */}
-                {q.materialHtml && (
-                  <div className="flex flex-col gap-3 border-t border-separator-border pt-4">
-                    <div className="flex items-center gap-2">
-                      <span className="h-4 w-1 rounded-full bg-accent-500" />
-                      <span className="text-body-semibold text-text-primary">题目与选项</span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={cx(
-                          "text-headline-semibold tabular-nums",
-                          q.status === "correct"
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : q.status === "wrong"
-                              ? "text-rose-600 dark:text-rose-400"
-                              : "text-text-primary",
-                        )}
-                      >
-                        {q.num}.
-                      </span>
-                      <Chip color="soft" variant="caption">
-                        {q.type}
-                      </Chip>
-                      <Chip color="blue" variant="caption">
-                        {q.module}
-                      </Chip>
-                      {masked ? (
-                        <Chip color="orange" variant="caption">
-                          遮罩自测中
-                        </Chip>
-                      ) : q.status === "correct" ? (
-                        <Chip color="lime" variant="caption">
-                          ✓ 回答正确
-                        </Chip>
-                      ) : q.status === "wrong" ? (
-                        <Chip color="rose" variant="caption">
-                          ✗ 回答错误
-                        </Chip>
-                      ) : null}
-                    </div>
-                    <RichStem
-                      question={q}
-                      masked={masked}
-                      activeBlank={activeBlank}
-                      onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                      onZoomImage={setZoomSrc}
-                    />
-                    <OptionsList
-                      options={q.options}
-                      isClozeOptions={q.isClozeOptions}
-                      splitOptions={prefs.splitOptions}
-                      correctKey={q.correctKey}
-                      yourKey={q.yourKey}
-                      status={q.status}
-                      masked={masked}
-                      activeBlank={activeBlank}
-                      onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                      onZoomImage={setZoomSrc}
-                    />
-                  </div>
-                )}
 
                 {(q.keypoint || q.source || q.note) && (
                   <div

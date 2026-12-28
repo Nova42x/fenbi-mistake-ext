@@ -222,7 +222,7 @@ export function ReviewView({
             <>
               <div className="flex items-center justify-between border-b border-separator-border bg-background-secondary-default/70 px-4 py-2.5 shrink-0">
                 <span className="text-body-2-semibold text-text-primary">
-                  背景材料（点击图表放大 · 题目与选项在右侧解析下方）
+                  背景材料（点击图表放大 · 题目与选项在右侧上方）
                 </span>
                 <Chip color="soft" variant="caption">
                   原第 {q.num || "-"} 题
@@ -285,9 +285,57 @@ export function ReviewView({
           )}
         </section>
 
-        {/* Middle Column: Stats + Analysis + (ONLY Data Analysis: Question + Options below) + Mastery Rating */}
+        {/* Middle Column: (Data Analysis: Question + Options on top) + Stats + Analysis + Mastery Rating */}
         <section className="flex min-h-0 flex-col overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default shadow-card">
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+            {/* ONLY Data Analysis: Question + Options rendered cleanly on top */}
+            {hasMat && (
+              <div className="flex flex-col gap-3 border-b border-separator-border pb-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-body-semibold text-text-primary">题目与选项</span>
+                    {masked && (
+                      <Chip color="orange" variant="caption">
+                        点击选项直接判卷
+                      </Chip>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    leadingIcon={q.starred ? RiStarFill : RiStarLine}
+                    onClick={async () => {
+                      await patchMistake(q.id, { starred: !q.starred });
+                      await onRefresh();
+                    }}
+                  >
+                    {q.starred ? "已星标" : "星标"}
+                  </Button>
+                </div>
+                <RichStem
+                  question={q}
+                  masked={masked}
+                  activeBlank={activeBlank}
+                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                  onZoomImage={onZoomImage}
+                />
+                <OptionsList
+                  options={q.options}
+                  isClozeOptions={q.isClozeOptions}
+                  correctKey={q.correctKey}
+                  yourKey={q.yourKey}
+                  status={q.status}
+                  masked={masked}
+                  activeBlank={activeBlank}
+                  interactive
+                  pickedKey={pickedKey}
+                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
+                  onPickOption={handlePickOption}
+                  onZoomImage={onZoomImage}
+                />
+              </div>
+            )}
+
             {/* Stats + Reveal overlay */}
             <div className="relative">
               <div
@@ -360,54 +408,6 @@ export function ReviewView({
                 onZoomImage={onZoomImage}
               />
             </div>
-
-            {/* ONLY Data Analysis: Question + Options rendered cleanly below Analysis */}
-            {hasMat && (
-              <div className="flex flex-col gap-3 border-t border-separator-border pt-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-body-semibold text-text-primary">题目与选项</span>
-                    {masked && (
-                      <Chip color="orange" variant="caption">
-                        点击选项直接判卷
-                      </Chip>
-                    )}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    leadingIcon={q.starred ? RiStarFill : RiStarLine}
-                    onClick={async () => {
-                      await patchMistake(q.id, { starred: !q.starred });
-                      await onRefresh();
-                    }}
-                  >
-                    {q.starred ? "已星标" : "星标"}
-                  </Button>
-                </div>
-                <RichStem
-                  question={q}
-                  masked={masked}
-                  activeBlank={activeBlank}
-                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                  onZoomImage={onZoomImage}
-                />
-                <OptionsList
-                  options={q.options}
-                  isClozeOptions={q.isClozeOptions}
-                  correctKey={q.correctKey}
-                  yourKey={q.yourKey}
-                  status={q.status}
-                  masked={masked}
-                  activeBlank={activeBlank}
-                  interactive
-                  pickedKey={pickedKey}
-                  onSelectBlank={(b) => setActiveBlank((cur) => (cur === b ? -1 : b))}
-                  onPickOption={handlePickOption}
-                  onZoomImage={onZoomImage}
-                />
-              </div>
-            )}
 
             {q.userNote && (
               <div className="rounded-2xl border border-amber-500/30 bg-status-yellow-background/40 px-4 py-3 text-body-2-regular text-text-primary">
